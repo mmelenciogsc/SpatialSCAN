@@ -16,6 +16,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.spatialscan.core
+        GENERATE_INFOPLIST_FILE: "YES"
         SWIFT_VERSION: "6.0"
         SWIFT_STRICT_CONCURRENCY: complete
   SpatialSCANIOBench:

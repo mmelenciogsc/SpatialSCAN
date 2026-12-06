@@ -55,6 +55,8 @@ def main() -> None:
         assert required in runbook
     for required in ("SpatialSCANIOBench:", "path: App", "path: Sources/SpatialSCANCore", "Info.plist", "SpatialSCANIOBench.entitlements", "Developer.example.xcconfig", "MWDATCore", "MWDATCamera", "2c772e03e6a2e74282ac6564c2424acf6e58d8f0"):
         assert required in project
+    assert 'SpatialSCANCore:\n    type: framework' in project
+    assert 'PRODUCT_BUNDLE_IDENTIFIER: org.spatialscan.core\n        GENERATE_INFOPLIST_FILE: "YES"' in project
     assert "@main" in app_entry and "struct SpatialSCANIOBenchApp: App" in app_entry
     assert "IOBenchHomeView(model: model)" in app_entry and ".onOpenURL" in app_entry and "MetaDATCallback.isMetaWearablesAction" in app_entry
     assert info_plist["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["$(META_APP_LINK_URL_SCHEME)"]
