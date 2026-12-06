@@ -21,6 +21,7 @@ RUNBOOK = ROOT / "docs" / "G1_PHYSICAL_MANUAL_RUNBOOK.md"
 PROJECT = ROOT / "project.yml"
 INFO_PLIST = ROOT / "App" / "Info.plist"
 WORKFLOW = ROOT / ".github" / "workflows" / "macos-unsigned.yml"
+SDK26_COMPAT_WORKFLOW = ROOT / ".github" / "workflows" / "macos-sdk26-compat.yml"
 
 
 def main() -> None:
@@ -45,6 +46,7 @@ def main() -> None:
     bootstrap = XCODEGEN_BOOTSTRAP.read_text(encoding="utf-8")
     developer_config = DEVELOPER_CONFIG.read_text(encoding="utf-8")
     workflow = WORKFLOW.read_text(encoding="utf-8")
+    sdk26_compat_workflow = SDK26_COMPAT_WORKFLOW.read_text(encoding="utf-8")
     assert 'revision: "2c772e03e6a2e74282ac6564c2424acf6e58d8f0"' in package
     for required in ("configureIfNeeded()", "configureAtLaunch() -> Bool", "startRegistration()", "handleOpenURL", "metaWearablesAction", "AutoDeviceSelector(wearables:", "createSession(deviceSelector:", "checkPermissionStatus(.camera)", "requestPermission(.camera)", "addCamera(config:", ".photo.start()", ".photo.stop()", "capturePhoto(resolution: Self.datResolution", "PhotoResolution", "PhotoQuality", "statePublisher.listen", "photoDataPublisher.listen", "errorPublisher.listen", "ListenerTokenBag", "sessionStartTimeoutNanoseconds", "StartupGenerationGuard", "Task.sleep(nanoseconds:", "sessionStartTimedOut", "private var startupTask: Task<Void, Never>?", "startupTask?.cancel()", "isCurrentStartupTask", "isCurrentCamera", "installPhotoListeners(newCamera, session: session, attempt: attempt)", "private func finishTerminal(", "await finishTerminal(", "private func beginStartupTask() async", "case .stopped: emit(.preparing, .state, .photoStopped)"):
         assert required in adapter
@@ -78,6 +80,12 @@ def main() -> None:
     forbidden = ("secrets.", "CODE_SIGN_IDENTITY", "PROVISIONING_PROFILE", "upload", "testflight", "fastlane", "MATCH_PASSWORD")
     combined = project + "\n" + INFO_PLIST.read_text(encoding="utf-8") + "\n" + workflow
     assert not any(token.lower() in combined.lower() for token in forbidden)
+    for required in ("name: experimental-macos-sdk26-compat", "pull_request: {}", "workflow_dispatch:", "Xcode 26.4+", "26.5+ and below 27", "swift test --package-path .", "xcodebuild -project SpatialSCAN.xcodeproj", "CODE_SIGNING_ALLOWED=NO", "vars.XCODEGEN_SHA256 != ''"):
+        assert required in sdk26_compat_workflow
+    assert "push:" not in sdk26_compat_workflow
+    assert "int(sys.argv[1].split(\".\")[0]) < 27" in workflow
+    assert "major >= 27" in sdk26_compat_workflow
+    assert not any(token.lower() in sdk26_compat_workflow.lower() for token in forbidden)
     domain = (ROOT / "Sources" / "SpatialSCANCore" / "IOBenchDomain.swift").read_text(encoding="utf-8")
     view = (ROOT / "App" / "IOBenchHomeView.swift").read_text(encoding="utf-8")
     assert "LatencySessionAccumulator" in domain and "func stop()" in domain

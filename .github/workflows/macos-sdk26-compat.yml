@@ -1,0 +1,77 @@
+---
+name: experimental-macos-sdk26-compat
+'on':
+  pull_request: {}
+  workflow_dispatch:
+    inputs:
+      developer_dir:
+        description: "Optional Xcode Developer directory (for example /Applications/Xcode_26.4.app/Contents/Developer)"
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    # Experimental compatibility probe only; this does not replace the iOS 27 lane.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Select and validate experimental Xcode 26.4+ / iOS Simulator SDK 26.5.x
+        shell: bash
+        env:
+          REQUESTED_DEVELOPER_DIR: ${{ inputs.developer_dir }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${REQUESTED_DEVELOPER_DIR}" ]]; then
+            test -x "${REQUESTED_DEVELOPER_DIR}/usr/bin/xcodebuild"
+            export DEVELOPER_DIR="${REQUESTED_DEVELOPER_DIR}"
+            echo "DEVELOPER_DIR=${REQUESTED_DEVELOPER_DIR}" >> "$GITHUB_ENV"
+          fi
+          # Capture xcodebuild's complete output before parsing it.  Do not pipe it
+          # to a consumer that exits early: xcodebuild can treat that as a broken pipe.
+          XCODEBUILD_VERSION_OUTPUT="$(xcodebuild -version)"
+          XCODE_VERSION="$(awk '/^Xcode[[:space:]]/ { version = $2 } END { print version }' <<< "$XCODEBUILD_VERSION_OUTPUT")"
+          python3 - "$XCODE_VERSION" <<'PY'
+          import sys
+          major, minor, *_ = (list(map(int, sys.argv[1].split("."))) + [0, 0])
+          if (major, minor) < (26, 4):
+              raise SystemExit(f"Xcode 26.4+ is required; selected {sys.argv[1]}")
+          PY
+          IOS_SIMULATOR_SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          python3 - "$IOS_SIMULATOR_SDK" <<'PY'
+          import sys
+          major, minor, *_ = (list(map(int, sys.argv[1].split("."))) + [0, 0])
+          if (major, minor) < (26, 5) or major >= 27:
+              raise SystemExit(
+                  f"Experimental compatibility requires iOS Simulator SDK 26.5+ and below 27; selected {sys.argv[1]}"
+              )
+          PY
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Resolve and test portable domain package
+        run: swift test --package-path .
+      - name: Explain approved XcodeGen release-asset digest gate
+        if: ${{ vars.XCODEGEN_SHA256 == '' }}
+        run: >-
+          echo "Skipping project generation and simulator build: set non-secret repository variable XCODEGEN_SHA256 to the approved XcodeGen 2.43.0 release-asset digest."
+      - name: Generate deterministic Xcode project
+        if: ${{ vars.XCODEGEN_SHA256 != '' }}
+        env:
+          # This non-secret repository variable must be an approved release-asset digest.
+          XCODEGEN_SHA256: ${{ vars.XCODEGEN_SHA256 }}
+        run: |
+          TOOL_ROOT="$(scripts/bootstrap_xcodegen.sh)"
+          if [[ -x "$TOOL_ROOT/xcodegen/bin/xcodegen" ]]; then
+            "$TOOL_ROOT/xcodegen/bin/xcodegen" generate --spec project.yml
+          else
+            "$TOOL_ROOT/xcodegen" generate --spec project.yml
+          fi
+          test -f SpatialSCAN.xcodeproj/project.pbxproj
+      - name: Compile unsigned iOS app target
+        if: ${{ vars.XCODEGEN_SHA256 != '' }}
+        run: >-
+          xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Static G0/G1 source validation
+        run: python3 scripts/validate_g0.py

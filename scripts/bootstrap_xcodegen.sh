@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads only XcodeGen 2.43.0 after the caller supplies an official verified SHA-256.
+# Downloads only XcodeGen 2.43.0 after the caller supplies an approved release-asset SHA-256.
 set -euo pipefail
 
 readonly XCODEGEN_VERSION="2.43.0"
@@ -8,7 +8,7 @@ readonly XCODEGEN_SHA256="${XCODEGEN_SHA256:-}"
 readonly DESTINATION="${1:-.tools/xcodegen-${XCODEGEN_VERSION}}"
 
 if [[ ! "$XCODEGEN_SHA256" =~ ^[[:xdigit:]]{64}$ ]]; then
-  echo "XCODEGEN_SHA256 must be the official verified SHA-256 for XcodeGen ${XCODEGEN_VERSION}; refusing an unverified download." >&2
+  echo "XCODEGEN_SHA256 must be an approved 64-character SHA-256 for XcodeGen ${XCODEGEN_VERSION}; refusing an unverified download." >&2
   exit 64
 fi
 

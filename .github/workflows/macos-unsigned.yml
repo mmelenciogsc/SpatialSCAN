@@ -51,7 +51,7 @@ jobs:
         run: swift test --package-path .
       - name: Generate deterministic Xcode project
         env:
-          # This non-secret repository variable must be an official verified release digest.
+          # This non-secret repository variable must be an approved release-asset digest.
           XCODEGEN_SHA256: ${{ vars.XCODEGEN_SHA256 }}
         run: |
           TOOL_ROOT="$(scripts/bootstrap_xcodegen.sh)"

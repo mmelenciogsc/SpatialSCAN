@@ -18,7 +18,8 @@ Last updated: 2026-12-07 Asia/Manila.
 - `bash /home/marx/driveB/SpatialSCAN_Codex_Kit_20261207/SpatialSCAN_Codex_Kit/scripts/check_kit.sh` — JSON/synthetic diagnostics passed; Swift skipped because unavailable.
 - `bash /home/marx/driveB/SpatialSCAN_Codex_Kit_20261207/SpatialSCAN_Codex_Kit/scripts/preflight.sh` — read-only tool preflight; no physical claims.
 - `python3 scripts/validate_g0.py` — static pin and ledger consistency check.
-- G1 source-static validation only: `python3 scripts/validate_g0.py`; Ubuntu has no Swift/Xcode, so no Swift test or iOS compile was run. The checked-in macOS workflow validates Xcode 26.4+, requires an explicitly supplied official verified SHA-256 before downloading pinned XcodeGen 2.43.0, then runs unsigned `xcodebuild ... CODE_SIGNING_ALLOWED=NO build`; it has not run yet.
+- G1 source-static validation only: `python3 scripts/validate_g0.py`; Ubuntu has no Swift/Xcode, so no Swift test or iOS compile was run. The primary checked-in macOS workflow validates Xcode 26.4+ and iOS 27 simulator SDK, requires an explicitly supplied approved release-asset SHA-256 before downloading pinned XcodeGen 2.43.0, then runs unsigned `xcodebuild ... CODE_SIGNING_ALLOWED=NO build`; it has not run yet.
+- An unrun `experimental-macos-sdk26-compat` workflow is intentionally separate and triggers only for pull requests or manual dispatch. It is bounded to Xcode 26.4+ with iOS Simulator SDK 26.5+ but below 27, always runs the portable Swift tests, and runs XcodeGen/project generation plus the same unsigned simulator build only if the non-secret `XCODEGEN_SHA256` variable is supplied. This is a workflow-design experiment, not SDK 26 compatibility evidence; it does not alter or relax the primary iOS 27 lane.
 
 ## Current implementation-lane limitation
 

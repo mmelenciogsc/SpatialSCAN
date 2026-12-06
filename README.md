@@ -18,17 +18,19 @@ python3 scripts/validate_g0.py
 
 ## Source pins and reproducible app build
 
-The Meta Wearables DAT dependency is pinned in [Dependencies/MetaWearablesDAT.pin.json](Dependencies/MetaWearablesDAT.pin.json) and `project.yml` pins the same exact revision for the `SpatialSCANIOBench` target. XcodeGen is pinned to 2.43.0; its upstream release did not publish a checksum at preparation time, so the bootstrap refuses to download until an operator supplies an official verified SHA-256. It never falls back to Homebrew or a floating/latest version. On a future macOS runner with Xcode 26.4+ and the iOS 27 SDK, generate then compile without signing:
+The Meta Wearables DAT dependency is pinned in [Dependencies/MetaWearablesDAT.pin.json](Dependencies/MetaWearablesDAT.pin.json) and `project.yml` pins the same exact revision for the `SpatialSCANIOBench` target. XcodeGen is pinned to 2.43.0; its upstream release did not publish a checksum, so the bootstrap refuses to download until an approved release-asset SHA-256 is supplied. It never falls back to Homebrew or a floating/latest version. On a future macOS runner with Xcode 26.4+ and the iOS 27 SDK, generate then compile without signing:
 
 ```bash
-XCODEGEN_SHA256=<official-verified-sha256> scripts/bootstrap_xcodegen.sh
+XCODEGEN_SHA256=<approved-release-asset-sha256> scripts/bootstrap_xcodegen.sh
 # Use the emitted XcodeGen path to run: xcodegen generate --spec project.yml
 xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-The macOS workflow performs that command after validating the installed Xcode version. It uses an immutable `actions/checkout` commit SHA (annotated with its verified v4.2.2 release tag), contains no signing, upload, secrets, or distribution step. It reads a non-secret `XCODEGEN_SHA256` repository variable; until an official verified digest is available and set, it deliberately fails rather than installing a floating tool.
+The primary macOS workflow performs that command after validating the installed Xcode version and iOS 27 simulator SDK. It uses an immutable `actions/checkout` commit SHA (annotated with its verified v4.2.2 release tag), contains no signing, upload, secrets, or distribution step. It reads a non-secret `XCODEGEN_SHA256` repository variable; until an approved release-asset digest is available and set, it deliberately fails rather than installing a floating tool.
+
+`experimental-macos-sdk26-compat` is a separate pull-request/manual-only compatibility probe. It validates Xcode 26.4+ and an iOS Simulator SDK in the 26.5 line (26.5+ but below 27), then always runs the portable Swift tests. Only when the same non-secret `XCODEGEN_SHA256` variable is configured does it generate the project and build the unsigned simulator target. It is not a replacement for the primary iOS 27 workflow and no SDK 26 compatibility result is claimed until a run is recorded as evidence.
 
 ## G1 source skeleton
 
