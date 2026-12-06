@@ -9,3 +9,4 @@ Models/
 *.ipa
 *.xcarchive
 Secrets/
+Config/Developer.xcconfig

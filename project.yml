@@ -1,0 +1,49 @@
+---
+name: SpatialSCAN
+options:
+  minimumXcodeGenVersion: 2.43.0
+packages:
+  MetaWearablesDAT:
+    url: https://github.com/meta/meta-wearables-dat-ios.git
+    revision: 2c772e03e6a2e74282ac6564c2424acf6e58d8f0
+targets:
+  SpatialSCANCore:
+    type: framework
+    platform: iOS
+    deploymentTarget: "17.2"
+    sources:
+      - path: Sources/SpatialSCANCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.spatialscan.core
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+  SpatialSCANIOBench:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.2"
+    sources:
+      - path: App
+    dependencies:
+      - target: SpatialSCANCore
+      - package: MetaWearablesDAT
+        product: MWDATCore
+      - package: MetaWearablesDAT
+        product: MWDATCamera
+    configFiles:
+      Debug: Config/Developer.example.xcconfig
+      Release: Config/Developer.example.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: SpatialSCAN I/O Bench
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: App/SpatialSCANIOBench.entitlements
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        CODE_SIGN_STYLE: "Automatic"
+schemes:
+  SpatialSCANIOBench:
+    build:
+      targets:
+        SpatialSCANIOBench: all

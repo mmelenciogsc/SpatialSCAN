@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
+  <key>CFBundleDisplayName</key><string>SpatialSCAN I/O Bench</string>
+  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key><string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleURLTypes</key><array><dict>
+    <key>CFBundleTypeRole</key><string>Editor</string>
+    <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleURLSchemes</key><array><string>$(META_APP_LINK_URL_SCHEME)</string></array>
+  </dict></array>
+  <key>MWDAT</key><dict>
+    <key>AppLinkURLScheme</key><string>$(META_APP_LINK_URL_SCHEME)://</string>
+    <key>MetaAppID</key><string>$(META_APP_ID)</string>
+    <key>ClientToken</key><string>$(CLIENT_TOKEN)</string>
+    <key>TeamID</key><string>$(DEVELOPMENT_TEAM)</string>
+    <key>Analytics</key><dict><key>OptOut</key><true/></dict>
+  </dict>
+  <key>NSCameraUsageDescription</key><string>SpatialSCAN requests camera access only for a manually initiated, one-photo I/O bench.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>SpatialSCAN uses Bluetooth to connect to Meta AI Glasses for the manually initiated I/O bench.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>SpatialSCAN uses the local network to find and connect to glasses over Wi-Fi for the manually initiated photo bench.</string>
+  <key>NSBonjourServices</key><array><string>_bonjour._tcp</string></array>
+  <key>UIBackgroundModes</key><array><string>processing</string><string>bluetooth-central</string><string>bluetooth-peripheral</string></array>
+</dict></plist>

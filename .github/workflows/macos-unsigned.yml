@@ -1,0 +1,67 @@
+---
+name: macos-unsigned
+'on':
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      developer_dir:
+        description: "Optional Xcode Developer directory (for example /Applications/Xcode_26.4.app/Contents/Developer)"
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    # The runner label is intentionally not an imagined Xcode version. The step below validates 26.4+.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Select and validate Xcode 26.4 or newer
+        shell: bash
+        env:
+          REQUESTED_DEVELOPER_DIR: ${{ inputs.developer_dir }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${REQUESTED_DEVELOPER_DIR}" ]]; then
+            test -x "${REQUESTED_DEVELOPER_DIR}/usr/bin/xcodebuild"
+            export DEVELOPER_DIR="${REQUESTED_DEVELOPER_DIR}"
+            echo "DEVELOPER_DIR=${REQUESTED_DEVELOPER_DIR}" >> "$GITHUB_ENV"
+          fi
+          XCODE_VERSION="$(xcodebuild -version | awk '/Xcode/{print $2; exit}')"
+          python3 - "$XCODE_VERSION" <<'PY'
+          import sys
+          major, minor, *_ = (list(map(int, sys.argv[1].split("."))) + [0, 0])
+          if (major, minor) < (26, 4):
+              raise SystemExit(f"Xcode 26.4+ is required; selected {sys.argv[1]}")
+          PY
+          IOS_SIMULATOR_SDK="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          python3 - "$IOS_SIMULATOR_SDK" <<'PY'
+          import sys
+          if int(sys.argv[1].split(".")[0]) < 27:
+              raise SystemExit(f"iOS 27 simulator SDK is required; selected {sys.argv[1]}")
+          PY
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Resolve and test portable domain package
+        run: swift test --package-path .
+      - name: Generate deterministic Xcode project
+        env:
+          # This non-secret repository variable must be an official verified release digest.
+          XCODEGEN_SHA256: ${{ vars.XCODEGEN_SHA256 }}
+        run: |
+          TOOL_ROOT="$(scripts/bootstrap_xcodegen.sh)"
+          if [[ -x "$TOOL_ROOT/xcodegen/bin/xcodegen" ]]; then
+            "$TOOL_ROOT/xcodegen/bin/xcodegen" generate --spec project.yml
+          else
+            "$TOOL_ROOT/xcodegen" generate --spec project.yml
+          fi
+          test -f SpatialSCAN.xcodeproj/project.pbxproj
+      - name: Compile unsigned iOS app target
+        run: >-
+          xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Static G0/G1 source validation
+        run: python3 scripts/validate_g0.py
