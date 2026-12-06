@@ -29,7 +29,10 @@ jobs:
             export DEVELOPER_DIR="${REQUESTED_DEVELOPER_DIR}"
             echo "DEVELOPER_DIR=${REQUESTED_DEVELOPER_DIR}" >> "$GITHUB_ENV"
           fi
-          XCODE_VERSION="$(xcodebuild -version | awk '/Xcode/{print $2; exit}')"
+          # Capture xcodebuild's complete output before parsing it.  Do not pipe it
+          # to a consumer that exits early: xcodebuild can treat that as a broken pipe.
+          XCODEBUILD_VERSION_OUTPUT="$(xcodebuild -version)"
+          XCODE_VERSION="$(awk '/^Xcode[[:space:]]/ { version = $2 } END { print version }' <<< "$XCODEBUILD_VERSION_OUTPUT")"
           python3 - "$XCODE_VERSION" <<'PY'
           import sys
           major, minor, *_ = (list(map(int, sys.argv[1].split("."))) + [0, 0])
