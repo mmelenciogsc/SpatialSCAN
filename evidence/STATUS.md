@@ -19,4 +19,8 @@ Last updated: 2026-12-07 Asia/Manila.
 - `bash /home/marx/driveB/SpatialSCAN_Codex_Kit_20261207/SpatialSCAN_Codex_Kit/scripts/preflight.sh` — read-only tool preflight; no physical claims.
 - `python3 scripts/validate_g0.py` — static pin and ledger consistency check.
 
+## Current implementation-lane limitation
+
+On 2026-12-07, the required coding delegation lane was unavailable: the local coder endpoint at `127.0.0.1:8022` was not listening, and a bounded retry through the requested OpenAI `gpt-5.6-sol` Codex lane failed before output with an Azure deployment HTTP 404. No app source was generated from that failed run. This is an orchestration limitation, not evidence about Meta DAT, the iPhone, Apple signing, or the glasses. Recheck the lane before starting the implementation packet.
+
 No raw images, audio, location, identity data, account secrets, or device identifier are retained in this repository.
