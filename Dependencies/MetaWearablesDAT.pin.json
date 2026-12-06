@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "dependency": "MetaWearablesDAT",
+  "source_url": "https://github.com/meta/meta-wearables-dat-ios.git",
+  "tag": "1.1.0",
+  "commit": "2c772e03e6a2e74282ac6564c2424acf6e58d8f0",
+  "released_at": "2026-11-20T03:58:49-08:00",
+  "swift_tools_version": "6.0",
+  "modules": [
+    "MWDATCore",
+    "MWDATCamera",
+    "MWDATInputs",
+    "MWDATMotion",
+    "MWDATSpeech",
+    "MWDATMockDevice"
+  ],
+  "source_evidence": {
+    "package_swift_sha256": "233a8f8831fc8bb02d87f3cb5e4aba113a8e7e160e23cdd4138300a3e4af7751",
+    "changelog_sha256": "8115318f646f3535e2b9a0d5546b15549a2b66aa779de4d77d9da60d6de0acee",
+    "license_sha256": "80f43d18e6cddc805fe86e70fd1e24fec505cf74616bdcbd04ab9f02d76d53ea"
+  },
+  "integration_rules": [
+    "Use documented APIs from the pinned source; do not invent symbols.",
+    "Keep listener tokens alive and use the documented Camera lifecycle.",
+    "Developer Mode is not production authorization.",
+    "Camera audio streaming, standalone photo capture, inputs, motion, speech, and voice invocations are experimental in this release and require physical validation.",
+    "Meta documentation states experimental features may be built and tested but cannot be published yet."
+  ],
+  "publication_status": "blocked_pending_vendor_capability_and_release_approval",
+  "hardware_validation": "not_run"
+}

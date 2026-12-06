@@ -1,0 +1,6 @@
+// Non-secret build identity template. Do not place certificates, profiles,
+// App Store Connect keys, Meta client tokens, or passwords in this repository.
+DEVELOPMENT_TEAM = YNLDRQM489
+PRODUCT_BUNDLE_IDENTIFIER = CHANGE_ME_AFTER_APP_ID_REGISTRATION
+META_APP_ID = 0
+CLIENT_TOKEN =
