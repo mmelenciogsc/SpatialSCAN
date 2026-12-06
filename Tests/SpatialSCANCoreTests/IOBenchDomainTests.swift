@@ -61,9 +61,12 @@ final class IOBenchDomainTests: XCTestCase {
         await coordinator.stop()
         await coordinator.startOrReconnect()
         guard case let .admitted(currentTicket) = await coordinator.beginCapture(observedNanoseconds: 2) else { return XCTFail() }
-        XCTAssertNil(await coordinator.receive(ticket: staleTicket, observedNanoseconds: 3))
-        XCTAssertTrue((await coordinator.snapshot()).captureInFlight)
-        XCTAssertNotNil(await coordinator.receive(ticket: currentTicket, observedNanoseconds: 4))
+        let staleReceiveResult = await coordinator.receive(ticket: staleTicket, observedNanoseconds: 3)
+        XCTAssertNil(staleReceiveResult)
+        let replacementSnapshot = await coordinator.snapshot()
+        XCTAssertTrue(replacementSnapshot.captureInFlight)
+        let currentReceiveResult = await coordinator.receive(ticket: currentTicket, observedNanoseconds: 4)
+        XCTAssertNotNil(currentReceiveResult)
     }
     func testStartupGenerationInvalidatesLateCallbacks() {
         var guardState = StartupGenerationGuard()
