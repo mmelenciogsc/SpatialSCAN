@@ -75,12 +75,12 @@ def main() -> None:
     assert "Config/Developer.xcconfig" in gitignore
     assert "Config/Developer.xcconfig" not in project
     assert adapter.index("configureIfNeeded()") < adapter.index("startRegistration()") < adapter.index("checkPermissionStatus(.camera)") < adapter.index("createSession(deviceSelector:") < adapter.index("addCamera(config:")
-    for required in ("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "xcodebuild -project SpatialSCAN.xcodeproj", "CODE_SIGNING_ALLOWED=NO", "Xcode 26.4+", "iOS 27 simulator SDK"):
+    for required in ("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "xcodebuild -project SpatialSCAN.xcodeproj", "ARCHS=arm64", "CODE_SIGNING_ALLOWED=NO", "Xcode 26.4+", "iOS 27 simulator SDK"):
         assert required in workflow
     forbidden = ("secrets.", "CODE_SIGN_IDENTITY", "PROVISIONING_PROFILE", "upload", "testflight", "fastlane", "MATCH_PASSWORD")
     combined = project + "\n" + INFO_PLIST.read_text(encoding="utf-8") + "\n" + workflow
     assert not any(token.lower() in combined.lower() for token in forbidden)
-    for required in ("name: experimental-macos-sdk26-compat", "pull_request: {}", "workflow_dispatch:", "Xcode 26.4+", "26.5+ and below 27", "swift test --package-path .", "xcodebuild -project SpatialSCAN.xcodeproj", "CODE_SIGNING_ALLOWED=NO", "vars.XCODEGEN_SHA256 != ''"):
+    for required in ("name: experimental-macos-sdk26-compat", "pull_request: {}", "workflow_dispatch:", "Xcode 26.4+", "26.5+ and below 27", "swift test --package-path .", "xcodebuild -project SpatialSCAN.xcodeproj", "ARCHS=arm64", "CODE_SIGNING_ALLOWED=NO", "vars.XCODEGEN_SHA256 != ''"):
         assert required in sdk26_compat_workflow
     assert "push:" not in sdk26_compat_workflow
     assert "int(sys.argv[1].split(\".\")[0]) < 27" in workflow

@@ -72,6 +72,6 @@ jobs:
         run: >-
           xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
-          CODE_SIGNING_ALLOWED=NO build
+          ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
       - name: Static G0/G1 source validation
         run: python3 scripts/validate_g0.py

@@ -25,10 +25,10 @@ XCODEGEN_SHA256=<approved-release-asset-sha256> scripts/bootstrap_xcodegen.sh
 # Use the emitted XcodeGen path to run: xcodegen generate --spec project.yml
 xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-  CODE_SIGNING_ALLOWED=NO build
+  ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
 ```
 
-The primary macOS workflow performs that command after validating the installed Xcode version and iOS 27 simulator SDK. It uses an immutable `actions/checkout` commit SHA (annotated with its verified v4.2.2 release tag), contains no signing, upload, secrets, or distribution step. It reads a non-secret `XCODEGEN_SHA256` repository variable; until an approved release-asset digest is available and set, it deliberately fails rather than installing a floating tool.
+The primary macOS workflow performs that command after validating the installed Xcode version and iOS 27 simulator SDK. `ARCHS=arm64` matches the Apple Silicon GitHub-hosted runner and prevents generic simulator builds from attempting an unavailable x86_64 slice. It uses an immutable `actions/checkout` commit SHA (annotated with its verified v4.2.2 release tag), contains no signing, upload, secrets, or distribution step. It reads a non-secret `XCODEGEN_SHA256` repository variable; until an approved release-asset digest is available and set, it deliberately fails rather than installing a floating tool.
 
 `experimental-macos-sdk26-compat` is a separate pull-request/manual-only compatibility probe. It validates Xcode 26.4+ and an iOS Simulator SDK in the 26.5 line (26.5+ but below 27), then always runs the portable Swift tests. Only when the same non-secret `XCODEGEN_SHA256` variable is configured does it generate the project and build the unsigned simulator target. It is not a replacement for the primary iOS 27 workflow and no SDK 26 compatibility result is claimed until a run is recorded as evidence.
 
