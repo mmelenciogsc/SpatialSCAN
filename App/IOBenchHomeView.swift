@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import SpatialSCANCore
 
 @available(iOS 17.2, *)
 @MainActor final class IOBenchViewModel: ObservableObject {
