@@ -58,7 +58,10 @@ final class MetaDATIOBenchAdapter: IOBenchControlling {
 
     func start() async {
         let attempt = await beginStartupTask()
-        let task = Task { @MainActor [weak self] in await self?.runStart(attempt: attempt) }
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.runStart(attempt: attempt)
+        }
         startupTask = task
         await task.value
         finishStartupTask(attempt)
@@ -88,7 +91,10 @@ final class MetaDATIOBenchAdapter: IOBenchControlling {
     func handleOpenURL(_ url: URL) async {
         guard MetaDATCallback.isMetaWearablesAction(url) else { return }
         let attempt = await beginStartupTask()
-        let task = Task { @MainActor [weak self] in await self?.runHandleOpenURL(url, attempt: attempt) }
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.runHandleOpenURL(url, attempt: attempt)
+        }
         startupTask = task
         await task.value
         finishStartupTask(attempt)
