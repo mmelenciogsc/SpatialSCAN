@@ -1,6 +1,6 @@
 # SpatialSCAN
 
-Local-first iPhone visual-awareness research application for a paired Ray-Ban Meta Gen 2 device. This repository begins at Gate G0 of the supplied SpatialSCAN implementation kit. It includes a reproducible unsigned iOS app definition and a source-level G1 photo bench; neither has yet been compiled or run on macOS/iOS.
+Local-first iPhone visual-awareness research application for a paired Ray-Ban Meta Gen 2 device. This repository begins at Gate G0 of the supplied SpatialSCAN implementation kit. It includes a reproducible unsigned iOS app definition and a source-level G1 photo bench. The experimental SDK 26 compatibility workflow has compiled the unsigned simulator app on GitHub-hosted macOS; no signed, device, glasses, or runtime result is implied.
 
 ## Safety and product boundary
 
@@ -8,7 +8,7 @@ SpatialSCAN is experimental visual awareness. It is not navigation, collision av
 
 ## Evidence status
 
-Read [evidence/STATUS.md](evidence/STATUS.md) before relying on any capability. The only completed checks are local, static, or trusted-USB facts documented there. In particular, no physical Meta DAT capture, audio coexistence, signing, TestFlight, or external distribution has been validated.
+Read [evidence/STATUS.md](evidence/STATUS.md) before relying on any capability. Completed checks include local/static/trusted-USB facts and the bounded GitHub-hosted SDK 26 compatibility build documented there. In particular, no physical Meta DAT capture, audio coexistence, signing, device or glasses run, TestFlight, or external distribution has been validated.
 
 ## Reproduce G0 validation
 
@@ -30,7 +30,7 @@ xcodebuild -project SpatialSCAN.xcodeproj -scheme SpatialSCANIOBench \
 
 The primary macOS workflow performs that command after validating the installed Xcode version and iOS 27 simulator SDK. `ARCHS=arm64` matches the Apple Silicon GitHub-hosted runner and prevents generic simulator builds from attempting an unavailable x86_64 slice. It uses an immutable `actions/checkout` commit SHA (annotated with its verified v4.2.2 release tag), contains no signing, upload, secrets, or distribution step. It reads a non-secret `XCODEGEN_SHA256` repository variable; until an approved release-asset digest is available and set, it deliberately fails rather than installing a floating tool.
 
-`experimental-macos-sdk26-compat` is a separate pull-request/manual-only compatibility probe. It validates Xcode 26.4+ and an iOS Simulator SDK in the 26.5 line (26.5+ but below 27), then always runs the portable Swift tests. Only when the same non-secret `XCODEGEN_SHA256` variable is configured does it generate the project and build the unsigned simulator target. It is not a replacement for the primary iOS 27 workflow and no SDK 26 compatibility result is claimed until a run is recorded as evidence.
+`experimental-macos-sdk26-compat` is a separate pull-request/manual-only compatibility probe. [GitHub Actions run 47708257607](https://github.com/mmelenciogsc/SpatialSCAN/actions/runs/47708257607), dispatched on 2026-12-06, succeeded on a GitHub-hosted macOS runner at commit `e12aadacee0a9e0fe970bda5066fa5c78a4caf75`: Xcode 26.6 with iOS Simulator SDK 26.5, portable Swift tests, XcodeGen project generation, the unsigned simulator-app compile, and static G0/G1 validation all passed. This is narrow build compatibility evidence only. It is not a replacement for, or a pass of, the primary iOS 27 workflow; it establishes no signing, device, glasses, runtime, or physical result.
 
 ## G1 source skeleton
 
